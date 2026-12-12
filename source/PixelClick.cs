@@ -45,7 +45,6 @@ sealed class Feedback {
     public const int Pointer=32512, Link=32649;
     static readonly string Root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PixelCursors","Mini02");
     static readonly string[] Themes={"Lights","Frost","Retro"};
-    static readonly string[] Names={"Гирлянда","Иней","Ретро"};
     const string Key=@"Control Panel\Cursors";
     int current, startX,startY;
     long pressedAt, releasedAt;
@@ -57,7 +56,7 @@ sealed class Feedback {
             if(k==null)return null;
             for(int i=0;i<Themes.Length;i++){
                 string dir=Path.Combine(Root,Themes[i]);
-                if(String.Equals(k.GetValue("") as string,"Мини · "+Names[i],StringComparison.Ordinal)
+                if(L.MatchesScheme(k.GetValue("") as string,Themes[i])
                   && String.Equals(k.GetValue("Arrow") as string,Path.Combine(dir,"Arrow.ani"),StringComparison.OrdinalIgnoreCase)
                   && String.Equals(k.GetValue("Hand") as string,Path.Combine(dir,"Hand.cur"),StringComparison.OrdinalIgnoreCase))
                     return dir;
@@ -78,7 +77,7 @@ sealed class Feedback {
     }
     public static void Refresh(){
         if(!Native.SystemParametersInfo(0x57,0,IntPtr.Zero,0))
-            throw new InvalidOperationException("Не удалось перечитать указатели Windows.");
+            throw new InvalidOperationException(L.T("Не удалось перечитать указатели Windows.","Could not reload the Windows pointers."));
     }
     public void Reset(){
         if(!Active)return;
@@ -94,7 +93,7 @@ sealed class Feedback {
         if(dir==null)return;
         current=id;folder=dir;startX=x;startY=y;pressedAt=now;
         if(!Replace(folder,current,"Down")){
-            Reset();throw new InvalidOperationException("Не удалось загрузить кадр нажатия.");
+            Reset();throw new InvalidOperationException(L.T("Не удалось загрузить кадр нажатия.","Could not load the click frame."));
         }
     }
     public void Step(bool held,int x,int y,long now){
@@ -121,16 +120,16 @@ sealed class Tray : ApplicationContext {
     readonly NotifyIcon icon=new NotifyIcon();
     readonly System.Windows.Forms.Timer clock=new System.Windows.Forms.Timer();
     readonly Stopwatch time=Stopwatch.StartNew();
-    readonly ToolStripMenuItem toggle=new ToolStripMenuItem("Пауза");
+    readonly ToolStripMenuItem toggle=new ToolStripMenuItem(L.T("Пауза","Pause"));
     readonly ContextMenuStrip menu=new ContextMenuStrip();
     bool prev,disposed;
     public Tray(){
         icon.Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        icon.Text="Пиксель · Отклик на клик";
-        menu.Items.Add(new ToolStripMenuItem("Пиксель · Отклик") { Enabled=false });
+        icon.Text=L.T("Пиксель · Отклик на клик","PixelClick · Click feedback");
+        menu.Items.Add(new ToolStripMenuItem(L.T("Пиксель · Отклик","PixelClick · Feedback")) { Enabled=false });
         toggle.Click+=delegate {Pause(clock.Enabled);};
         menu.Items.Add(toggle);
-        var auto=new ToolStripMenuItem("Запускать при входе в Windows");
+        var auto=new ToolStripMenuItem(L.T("Запускать при входе в Windows","Start when I sign in to Windows"));
         menu.Opening+=delegate {
             try {auto.Checked=new Startup().Enabled;}catch{auto.Checked=false;}
         };
@@ -142,7 +141,7 @@ sealed class Tray : ApplicationContext {
             } catch(Exception ex){MessageBox.Show(ex.Message,"PixelClick");}
         };
         menu.Items.Add(auto);
-        menu.Items.Add("Выход",null,delegate {ExitThread();});
+        menu.Items.Add(L.T("Выход","Exit"),null,delegate {ExitThread();});
         icon.ContextMenuStrip=menu;
         icon.DoubleClick+=delegate {Pause(clock.Enabled);};
         icon.Visible=true;
@@ -154,8 +153,8 @@ sealed class Tray : ApplicationContext {
         clock.Stop();
         try{fx.Reset();}catch{pause=true;}
         prev=Native.Held();
-        toggle.Text=pause?"Продолжить":"Пауза";
-        icon.Text=pause?"Пиксель · Пауза":"Пиксель · Отклик на клик";
+        toggle.Text=pause?L.T("Продолжить","Resume"):L.T("Пауза","Pause");
+        icon.Text=pause?L.T("Пиксель · Пауза","PixelClick · Paused"):L.T("Пиксель · Отклик на клик","PixelClick · Click feedback");
         if(!pause)clock.Start();
     }
     void Tick(object sender,EventArgs args){
@@ -174,7 +173,7 @@ sealed class Tray : ApplicationContext {
             fx.Advance(now);
         }catch{
             Pause(true);
-            icon.ShowBalloonTip(4000,"Пиксель","Отклик приостановлен. Проверь доступность файлов схемы «Мини».",ToolTipIcon.Warning);
+            icon.ShowBalloonTip(4000,L.T("Пиксель","PixelClick"),L.T("Отклик приостановлен. Проверь доступность файлов схемы «Мини».","Feedback paused. Check that the Mini cursor files are available."),ToolTipIcon.Warning);
         }
     }
     protected override void ExitThreadCore(){
@@ -195,7 +194,7 @@ sealed class Tray : ApplicationContext {
 static class PixelClick {
     [STAThread] static void Main(){
         bool only;
-        using(Mutex mutex=new Mutex(true,@"Local\PixelClick.Mini02.14A8",out only)){
+        using(Mutex mutex=new Mutex(true,L.AppMutex,out only)){
             if(!only)return;
             Native.SetProcessDPIAware();
             if(Feedback.ActiveTheme()!=null)Feedback.Refresh();

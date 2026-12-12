@@ -42,13 +42,13 @@ The native `.ani` animations still work. Click and drag reactions require the ap
 
 ## Install with click and drag reactions
 
-1. Download [PixelClick.zip](https://github.com/Glintvane/PixelClick/releases/download/v1.0.0/PixelClick.zip) and extract the entire archive. The GitHub-generated **Source code** downloads do not contain the compiled apps.
-2. Run `AddThemes.exe`. The two checkboxes, enabled by default, control **launch after installation** and **launch at Windows sign-in**. Clear either checkbox to opt out. Click **Установить** (**Install**).
-3. In **Win + R → main.cpl → Pointers**, save your current scheme if needed, select **Мини · Ретро** (Retro), **Мини · Гирлянда** (Garland), or **Мини · Иней** (Frost), and click **Apply**.
+1. Download [PixelClick-v1.0.1.zip](https://github.com/Glintvane/PixelClick/releases/download/v1.0.1/PixelClick-v1.0.1.zip) and extract the entire archive. If upgrading, exit the running PixelClick app from its tray menu first. The GitHub-generated **Source code** downloads do not contain the compiled apps.
+2. Run `AddThemes.exe`. The two checkboxes, enabled by default, control **launch after installation** and **launch at Windows sign-in**. Clear either checkbox to opt out. Click **Install**.
+3. In **Win + R → main.cpl → Pointers**, save your current scheme if needed, select **Mini · Retro**, **Mini · Garland**, or **Mini · Frost**, and click **Apply**.
 
-The original installer and app menus are in Russian. Double-click the mitten in the system tray to pause or resume reactions. Right-click it to toggle **Запускать при входе в Windows** (start at sign-in) or choose **Выход** (Exit). Apps with custom cursors can ignore the selected scheme, and very short clicks can be missed.
+The installer, tray app, and newly installed scheme names use Russian if your Windows display language is Russian, and English otherwise. Existing schemes are not renamed or deleted. Double-click the mitten in the system tray to pause or resume reactions. Right-click it to toggle **Start when I sign in to Windows** or choose **Exit**. Apps with custom cursors can ignore the selected scheme, and very short clicks can be missed.
 
-To uninstall, turn off startup and exit the app. In **Pointers**, apply your previous scheme and remove the three PixelClick schemes. Then remove the installer-created `%LOCALAPPDATA%\PixelCursors\Mini02` folder if nothing still uses it.
+To uninstall, turn off startup and exit the app. In **Pointers**, apply your previous scheme and remove the PixelClick schemes you no longer want. Then remove the installer-created `%LOCALAPPDATA%\PixelCursors\Mini02` folder if nothing still uses it.
 
 ## Verify the download
 
@@ -56,8 +56,8 @@ Download from [GitHub Releases](https://github.com/Glintvane/PixelClick/releases
 
 ```powershell
 Get-FileHash -Algorithm SHA256 .\PixelClick-Cursors-Only.zip
-# Or for the original app package:
-Get-FileHash -Algorithm SHA256 .\PixelClick.zip
+# Or for the current app package:
+Get-FileHash -Algorithm SHA256 .\PixelClick-v1.0.1.zip
 ```
 
 Compare the hash against [SHA256SUMS.txt](SHA256SUMS.txt). A match verifies that the file is identical to the published download; it does not prove that the contents are safe. If the hash does not match or Windows warns you about a file, do not bypass the warning. You can inspect the contents before installing, or use the cursor-only package.
