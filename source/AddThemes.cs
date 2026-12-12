@@ -36,18 +36,21 @@ static class AddThemes {
         using(var stream=File.OpenRead(path))
             return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","");
     }
+    static bool IsOfficialRelease(string digest) {
+        return digest=="BD90625E8AB15567EE502A53A2C7FD8F3C5F5A502F7DADB69F01B3A936ED322C" // v1.0.0
+            || digest=="DDBFB88F42BB221486D724DA657C2FF389B476E21EC26974563ECDA8FE361114"; // v1.0.1
+    }
     internal static void UpdateInstalledApp(string app,string installed,string mutexName) {
         if(!IsRegularFile(installed))throw ExistingVersion();
         if(SameBytes(installed,app))return;
-        const string OriginalRelease="BD90625E8AB15567EE502A53A2C7FD8F3C5F5A502F7DADB69F01B3A936ED322C";
-        if(!String.Equals(Sha256(installed),OriginalRelease,StringComparison.Ordinal))throw ExistingVersion();
+        if(!IsOfficialRelease(Sha256(installed)))throw ExistingVersion();
         bool idle;
         using(var guard=new System.Threading.Mutex(true,mutexName,out idle)){
             if(!idle)throw new IOException(L.T("Закройте PixelClick через значок в трее и запустите установку снова.","Exit PixelClick from the system tray and run the installer again."));
             string temp=Path.Combine(Path.GetDirectoryName(installed),Guid.NewGuid().ToString("N")+".tmp");
             File.Copy(app,temp,false);
             try {
-                if(!IsRegularFile(installed) || !String.Equals(Sha256(installed),OriginalRelease,StringComparison.Ordinal))
+                if(!IsRegularFile(installed) || !IsOfficialRelease(Sha256(installed)))
                     throw ExistingVersion();
                 File.Replace(temp,installed,null);
             } finally { if(File.Exists(temp))File.Delete(temp); }
@@ -113,28 +116,35 @@ static class AddThemes {
     [STAThread] static void Main() {
         var launch=new CheckBox { Text=L.T("Запустить PixelClick сейчас","Start PixelClick now"),Checked=true,AutoSize=true };
         var auto=new CheckBox { Text=L.T("Запускать при входе в Windows","Start when I sign in to Windows"),Checked=true,AutoSize=true };
-        bool startNow,atLogin;
+        bool updating=File.Exists(new Startup().ProgramPath);
+        var pointers=new CheckBox { Text=L.T("Открыть свойства мыши после установки","Open Mouse Properties after installation"),AutoSize=true };
+        bool startNow,atLogin,openPointers;
         using(var form=new Form { Text="PixelClick",AutoScaleMode=AutoScaleMode.Dpi,AutoSize=true,
               AutoSizeMode=AutoSizeMode.GrowAndShrink,FormBorderStyle=FormBorderStyle.FixedDialog,
               StartPosition=FormStartPosition.CenterScreen,MaximizeBox=false,MinimizeBox=false,
               Font=System.Drawing.SystemFonts.MessageBoxFont }){
             var box=new FlowLayoutPanel {AutoSize=true,FlowDirection=FlowDirection.TopDown,WrapContents=false,Padding=new Padding(17)};
             box.Controls.Add(new Label {AutoSize=true,Text=L.T("Установить три темы и PixelClick для вашей учётной записи?\nТекущая схема указателей сохранится.","Install three cursor themes and PixelClick for your account?\nYour current pointer scheme will stay selected."),Margin=new Padding(3,3,3,14)});
-            box.Controls.Add(launch);box.Controls.Add(auto);
+            box.Controls.Add(launch);
+            if(updating)
+                box.Controls.Add(new Label {AutoSize=true,Text=L.T("Настройки автозапуска сохранятся.","Your startup preference will stay the same.")});
+            else box.Controls.Add(auto);
+            box.Controls.Add(pointers);
             var actions=new FlowLayoutPanel {AutoSize=true,WrapContents=false,Margin=new Padding(0,12,0,0)};
             var yes=new Button {Text=L.T("Установить","Install"),AutoSize=true,DialogResult=DialogResult.OK};
             var no=new Button {Text=L.T("Отмена","Cancel"),AutoSize=true,DialogResult=DialogResult.Cancel};
             actions.Controls.Add(yes);actions.Controls.Add(no);box.Controls.Add(actions);
             form.Controls.Add(box);form.CancelButton=no;form.AcceptButton=yes;
             if(form.ShowDialog()!=DialogResult.OK)return;
-            startNow=launch.Checked;atLogin=auto.Checked;
+            startNow=launch.Checked;atLogin=!updating && auto.Checked;openPointers=pointers.Checked;
         }
         try {
             Add();
             var app=new Startup();
             if(atLogin)try{app.Set(true);}catch(Exception e){MessageBox.Show(L.T("Не удалось включить автозапуск. ","Could not enable startup. ")+e.Message,Title);}
             if(startNow)try{app.Launch();}catch(Exception e){MessageBox.Show(L.T("Не удалось запустить PixelClick. ","Could not start PixelClick. ")+e.Message,Title);}
-            MessageBox.Show(L.T("Схемы добавлены. Нажмите Win + R и введите main.cpl.\nНа вкладке «Указатели» выберите схему «Мини» и нажмите «Применить».","Themes installed. Press Win + R and enter main.cpl.\nOn the Pointers tab, select a Mini scheme and click Apply."),Title);
+            if(openPointers)PointerSettings.Open();
+            else MessageBox.Show(L.T("Схемы добавлены. Нажмите Win + R и введите main.cpl.\nНа вкладке «Указатели» выберите схему «Мини» и нажмите «Применить».","Themes installed. Press Win + R and enter main.cpl.\nOn the Pointers tab, select a Mini scheme and click Apply."),Title);
         } catch (Exception ex) {
             MessageBox.Show(L.T("Установка остановлена.\n","Installation stopped.\n") + ex.Message,Title,MessageBoxButtons.OK,MessageBoxIcon.Warning);
         }

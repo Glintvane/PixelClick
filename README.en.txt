@@ -1,9 +1,13 @@
-PixelClick 1.0.1 | Retro, Garland, and Frost for Windows 10
+PixelClick 1.1.0 | Retro, Garland, and Frost for Windows 10 and 11
+This build has not yet been tested on Windows 11.
 
-Extract the entire archive. If upgrading from v1.0.0, first exit
-PixelClick from the system tray. Run AddThemes.exe and click Install.
-Clear either checkbox if you do not want the app to start now or when
-you sign in to Windows. Press Win + R, enter main.cpl, and open Pointers.
+Extract the entire archive. If upgrading from v1.0.0 or v1.0.1, first exit
+PixelClick from the system tray. Run AddThemes.exe. On first install,
+launch now and launch at sign-in are on by default. Updates preserve
+your startup preference. Check Open Mouse Properties after installation
+and click Install. Open the Pointers tab. If the window doesn't open,
+press Win + R and enter main.cpl. You can also choose Pointer settings…
+from the tray menu.
 Choose Mini · Retro, Mini · Garland, or Mini · Frost and click Apply.
 Save your previous scheme first if you customized it.
 

@@ -1,4 +1,4 @@
-// PixelClick | Windows 10, .NET Framework. Optional per-user Startup shortcut.
+// PixelClick | Windows 10/11, .NET Framework. Optional per-user Startup shortcut.
 // The only input read is the primary mouse button and, during a press, the
 // visible cursor shape and offset from the press point. No history is kept.
 using System;
@@ -16,7 +16,6 @@ static class Native {
         public IntPtr cursor;
         public int x,y;
     }
-    [DllImport("user32.dll")] internal static extern bool SetProcessDPIAware();
     [DllImport("user32.dll")] internal static extern short GetAsyncKeyState(int button);
     [DllImport("user32.dll")] internal static extern int GetSystemMetrics(int index);
     [DllImport("user32.dll")] internal static extern bool GetCursorInfo(ref CI state);
@@ -129,6 +128,7 @@ sealed class Tray : ApplicationContext {
         menu.Items.Add(new ToolStripMenuItem(L.T("Пиксель · Отклик","PixelClick · Feedback")) { Enabled=false });
         toggle.Click+=delegate {Pause(clock.Enabled);};
         menu.Items.Add(toggle);
+        menu.Items.Add(L.T("Настроить указатели…","Pointer settings…"),null,delegate {PointerSettings.Open();});
         var auto=new ToolStripMenuItem(L.T("Запускать при входе в Windows","Start when I sign in to Windows"));
         menu.Opening+=delegate {
             try {auto.Checked=new Startup().Enabled;}catch{auto.Checked=false;}
@@ -196,7 +196,6 @@ static class PixelClick {
         bool only;
         using(Mutex mutex=new Mutex(true,L.AppMutex,out only)){
             if(!only)return;
-            Native.SetProcessDPIAware();
             if(Feedback.ActiveTheme()!=null)Feedback.Refresh();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
