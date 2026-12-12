@@ -4,7 +4,7 @@
 
 Three pixel-art cursor themes for Windows 10: **Retro**, **Garland**, and **Frost**. Each theme has 17 standard Windows pointers. The optional PixelClick app adds a squeeze on click, a grab on drag, and a bounce on release.
 
-![Retro, Garland, and Frost cursor themes](preview.png)
+![Retro, Garland, and Frost cursor themes](preview.en.png)
 
 **Promo video:** [English version](https://github.com/Glintvane/PixelClick/releases/download/v1.0.0/PixelClick-EN.mp4) · [Русская версия](https://github.com/Glintvane/PixelClick/releases/download/v1.0.0/PixelClick-Pixel.mp4)
 
