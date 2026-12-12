@@ -6,6 +6,8 @@ Three pixel-art cursor themes for Windows 10: **Retro**, **Garland**, and **Fros
 
 ![Retro, Garland, and Frost cursor themes](preview.png)
 
+**Promo video:** [English version](https://github.com/Glintvane/PixelClick/releases/download/v1.0.0/PixelClick-EN.mp4) · [Русская версия](https://github.com/Glintvane/PixelClick/releases/download/v1.0.0/PixelClick-Pixel.mp4)
+
 ## Install without running an app
 
 1. Download [PixelClick-Cursors-Only.zip](https://github.com/Glintvane/PixelClick/releases/download/v1.0.0/PixelClick-Cursors-Only.zip). It contains 51 Windows cursor files and an English text guide. No installer, executables, or scripts.

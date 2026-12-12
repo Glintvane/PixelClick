@@ -6,6 +6,8 @@
 
 ![Ретро, Гирлянда и Иней](preview.png)
 
+**Проморолик:** [Русская версия](https://github.com/Glintvane/PixelClick/releases/download/v1.0.0/PixelClick-Pixel.mp4) · [English version](https://github.com/Glintvane/PixelClick/releases/download/v1.0.0/PixelClick-EN.mp4)
+
 ## Установка
 
 **Без запуска программ:** скачайте [PixelClick-Cursors-Only.zip](https://github.com/Glintvane/PixelClick/releases/download/v1.0.0/PixelClick-Cursors-Only.zip). Внутри только 51 файл курсоров и инструкция. В Windows назначьте их через **Win + R → main.cpl → Указатели → Обзор**. Встроенные анимации файлов .ani работают; реакция на клик и перетаскивание требует приложения.
