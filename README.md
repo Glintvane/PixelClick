@@ -4,9 +4,14 @@
 
 Три темы пиксельных курсоров для Windows 10 с анимацией нажатия и перетаскивания. У каждой темы 17 системных указателей и 6 дополнительных состояний для стрелки и руки.
 
+![PixelClick: ретро, гирлянда и иней в действии](media/promo.ru.gif)
+
+<details>
+<summary>Обложка</summary>
+
 ![Ретро, Гирлянда и Иней](preview.png)
 
-**Проморолик:** [Русская версия](https://github.com/Glintvane/PixelClick/releases/download/v1.0.0/PixelClick-Pixel.mp4) · [English version](https://github.com/Glintvane/PixelClick/releases/download/v1.0.0/PixelClick-EN.mp4)
+</details>
 
 ## Установка
 
