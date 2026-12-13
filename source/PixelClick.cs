@@ -119,7 +119,9 @@ sealed class Tray : ApplicationContext {
     readonly NotifyIcon icon=new NotifyIcon();
     readonly System.Windows.Forms.Timer clock=new System.Windows.Forms.Timer();
     readonly Stopwatch time=Stopwatch.StartNew();
-    readonly ToolStripMenuItem toggle=new ToolStripMenuItem(L.T("Пауза","Pause"));
+    readonly SchemeSwitch schemes=new SchemeSwitch();
+    readonly ToolStripMenuItem switchItem=new ToolStripMenuItem();
+    readonly ToolStripMenuItem toggle=new ToolStripMenuItem(L.T("Пауза анимации","Pause animation"));
     readonly ContextMenuStrip menu=new ContextMenuStrip();
     bool prev,disposed;
     int refreshPending,failures;
@@ -143,11 +145,25 @@ sealed class Tray : ApplicationContext {
         icon.Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         icon.Text=L.T("Пиксель · Отклик на клик","PixelClick · Click feedback");
         menu.Items.Add(new ToolStripMenuItem(L.T("Пиксель · Отклик","PixelClick · Feedback")) { Enabled=false });
+        switchItem.Click+=delegate {Switch(null);};
+        menu.Items.Add(switchItem);
+        var themes=new ToolStripMenuItem(L.T("Темы","Themes"));
+        foreach(var name in SchemeSwitch.Themes){
+            string choice=name;
+            themes.DropDownItems.Add(L.SchemeName(choice,L.Russian),null,delegate {Switch(choice);});
+        }
+        menu.Items.Add(themes);
+        menu.Items.Add(new ToolStripSeparator());
         toggle.Click+=delegate {Pause(clock.Enabled);};
         menu.Items.Add(toggle);
         menu.Items.Add(L.T("Настроить указатели…","Pointer settings…"),null,delegate {PointerSettings.Open();});
         var auto=new ToolStripMenuItem(L.T("Запускать при входе в Windows","Start when I sign in to Windows"));
         menu.Opening+=delegate {
+            try {
+                bool active=schemes.Current()!=null;
+                switchItem.Text=active?L.T("Вернуть прежние курсоры","Restore previous pointers"):L.T("Включить PixelClick","Enable PixelClick");
+                toggle.Enabled=active;
+            }catch{switchItem.Text=L.T("Сменить курсоры","Switch pointers");}
             try {auto.Checked=new Startup().Enabled;}catch{auto.Checked=false;}
         };
         auto.Click+=delegate {
@@ -160,7 +176,7 @@ sealed class Tray : ApplicationContext {
         menu.Items.Add(auto);
         menu.Items.Add(L.T("Выход","Exit"),null,delegate {ExitThread();});
         icon.ContextMenuStrip=menu;
-        icon.DoubleClick+=delegate {Pause(clock.Enabled);};
+        icon.MouseDoubleClick+=delegate(object sender,MouseEventArgs e){if(e.Button==MouseButtons.Left)Switch(null);};
         icon.Visible=true;
         prev=Native.Held();
         SystemEvents.DisplaySettingsChanged+=DisplayChanged;
@@ -170,11 +186,24 @@ sealed class Tray : ApplicationContext {
         clock.Interval=12;clock.Tick+=Tick;
         clock.Start();
     }
+    void Switch(string theme){
+        try {
+            fx.Reset();
+            bool enabled=schemes.Change(theme);
+            Pause(false);
+            if(!enabled)icon.Text=L.T("PixelClick · Прежние курсоры","PixelClick · Previous pointers");
+        }catch(InvalidOperationException ex){
+            MessageBox.Show(ex.Message,"PixelClick");
+            PointerSettings.Open();
+        }catch(Exception ex){
+            MessageBox.Show(L.T("Не удалось сменить курсоры. ","Could not switch pointers. ")+ex.Message,"PixelClick",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+        }
+    }
     void Pause(bool pause){
         clock.Stop();
         try{fx.Reset();}catch{pause=true;}
         prev=Native.Held();
-        toggle.Text=pause?L.T("Продолжить","Resume"):L.T("Пауза","Pause");
+        toggle.Text=pause?L.T("Возобновить анимацию","Resume animation"):L.T("Пауза анимации","Pause animation");
         icon.Text=pause?L.T("Пиксель · Пауза","PixelClick · Paused"):L.T("Пиксель · Отклик на клик","PixelClick · Click feedback");
         if(!pause){retryAt=0;failures=0;DisplayChanged(this,EventArgs.Empty);clock.Start();}
     }

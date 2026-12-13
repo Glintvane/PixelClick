@@ -1,10 +1,10 @@
 # PixelClick
 
-[Русский](README.md) · [Download](https://github.com/Glintvane/PixelClick/releases/tag/v1.1.1)
+[Русский](README.md) · [Download](https://github.com/Glintvane/PixelClick/releases/tag/v1.2.0)
 
 Three pixel-art cursor themes for Windows 10 and 11: **Retro**, **Garland**, and **Frost**. Each theme has 17 standard Windows pointers. The optional PixelClick app adds a squeeze on click, a grab on drag, and a bounce on release.
 
-Version 1.1.1 has not yet been tested on Windows 11.
+Version 1.2.0 has not yet been tested on Windows 11.
 
 ![PixelClick: Retro, Garland and Frost in action](media/promo.en.gif)
 
@@ -53,22 +53,30 @@ The native `.ani` animations still work. Click and drag reactions require the ap
 
 ## Install with click and drag reactions
 
-1. Download [PixelClick-v1.1.1.zip](https://github.com/Glintvane/PixelClick/releases/download/v1.1.1/PixelClick-v1.1.1.zip) and extract the entire archive. If upgrading, exit the running PixelClick app from its tray menu first. The GitHub-generated **Source code** downloads do not contain the compiled apps.
-2. Run `AddThemes.exe`. On first install, launch now and launch at sign-in are on by default. Updates preserve your startup preference. Check **Open Mouse Properties after installation** and click **Install**.
-3. Open **Pointers**. You can return via **Pointer settings…** in the tray menu or **Win + R → main.cpl → Pointers**. Save your current scheme if needed, select **Mini · Retro**, **Mini · Garland**, or **Mini · Frost**, and click **Apply**.
+1. Download [PixelClick-v1.2.0.zip](https://github.com/Glintvane/PixelClick/releases/download/v1.2.0/PixelClick-v1.2.0.zip) and extract the entire archive. Before upgrading from 1.1.1 or earlier, exit PixelClick from its tray menu. The GitHub-generated **Source code** downloads do not contain the compiled apps.
+2. Run `AddThemes.exe`. On first install, launch now and launch at sign-in are on by default. Updates preserve your startup preference. Click **Install**. If you turned off launch after installation, open `PixelClick.exe`.
+3. Right-click the mitten in the system tray and open **Themes**. Choose **Mini · Retro**, **Mini · Garland**, or **Mini · Frost**.
 
-The installer, tray app, and newly installed scheme names use Russian if your Windows display language is Russian, and English otherwise. Existing schemes are not renamed or deleted. Double-click the mitten in the system tray to pause or resume reactions. Right-click it to toggle **Start when I sign in to Windows** or choose **Exit**. Apps with custom cursors can ignore the selected scheme, and very short clicks can be missed.
+## Switch back to your previous pointers
 
-To uninstall, turn off startup and exit the app. In **Pointers**, apply your previous scheme and remove the PixelClick schemes you no longer want. Then remove the installer-created `%LOCALAPPDATA%\PixelCursors\Mini02` folder if nothing still uses it.
+Double-click the mitten to restore your previous pointers. Double-click again to bring back your last Mini theme with click and drag animations. If you haven't chosen a Mini theme yet, the first double-click from another scheme selects Retro. The tray menu also lets you switch schemes or pause animations separately.
+
+The installer saves your current pointer settings if you're using a scheme outside Mini. Each time you switch from another scheme to Mini through the tray, PixelClick saves those settings again. It stores the file paths and last Mini selection in `HKCU\Software\PixelClick\Switch`. Keep the original cursor files in place.
+
+If Mini was active during an upgrade and no previous pointers were saved, choose **Pointer settings…** in the tray menu or open **Win + R → main.cpl → Pointers**. Select the scheme you want to return to outside Mini, click **Apply**, then double-click the mitten. You only need to do this once. Use **Save As…** before changing schemes if you want to keep a custom set.
+
+The installer, tray app, and newly installed scheme names use Russian if your Windows display language is Russian, and English otherwise. Existing schemes are not renamed or deleted. Right-click the mitten to toggle **Start when I sign in to Windows** or choose **Exit**. Exiting leaves the selected scheme in place. Apps with custom cursors can ignore the selected scheme, and very short clicks can be missed.
+
+To uninstall, turn off startup and exit the app. In **Pointers**, apply your previous scheme and remove the PixelClick schemes you no longer want. Then remove the installer-created `%LOCALAPPDATA%\PixelCursors\Mini02` folder if nothing still uses it. You can also remove the `HKCU\Software\PixelClick\Switch` registry key to clear saved settings.
 
 ## Verify the download
 
-Download from [GitHub Releases](https://github.com/Glintvane/PixelClick/releases/tag/v1.1.1). In PowerShell, from the folder containing the download, run:
+Download from [GitHub Releases](https://github.com/Glintvane/PixelClick/releases/tag/v1.2.0). In PowerShell, from the folder containing the download, run:
 
 ```powershell
 Get-FileHash -Algorithm SHA256 .\PixelClick-Cursors-Only.zip
 # Or for the current app package:
-Get-FileHash -Algorithm SHA256 .\PixelClick-v1.1.1.zip
+Get-FileHash -Algorithm SHA256 .\PixelClick-v1.2.0.zip
 ```
 
 Compare the hash against [SHA256SUMS.txt](SHA256SUMS.txt). A match verifies that the file is identical to the published download; it does not prove that the contents are safe. If the hash does not match or Windows warns you about a file, do not bypass the warning. You can inspect the contents before installing, or use the cursor-only package.
@@ -77,6 +85,7 @@ Compare the hash against [SHA256SUMS.txt](SHA256SUMS.txt). A match verifies that
 
 - [AddThemes.cs](source/AddThemes.cs) copies the cursor files and the app to `%LOCALAPPDATA%\PixelCursors\Mini02` and registers three schemes under `HKEY_CURRENT_USER\Control Panel\Cursors\Schemes`. It doesn't switch your active scheme.
 - [PixelClick.cs](source/PixelClick.cs) reads the primary mouse button, cursor type and position to choose which cursor to display. The source does not contain networking or activity logging.
+- [SchemeSwitch.cs](source/SchemeSwitch.cs) saves and restores the current user’s 17 pointer assignments, scheme name and scheme source.
 - [Startup.cs](source/Startup.cs) manages a `PixelClick.lnk` shortcut in the current user's Startup folder when that option is enabled.
 
 If you'd rather build the programs yourself, review [source/build.cmd](source/build.cmd) and the C# files. On Windows with the .NET Framework 4.x C# compiler, run the script from a copy of the source tree without an existing `source\bin`. It builds two programs there; place them next to the `Mini` folder for installation. Building locally is an alternative to running the prebuilt EXEs, not a byte-for-byte verification of those EXEs.

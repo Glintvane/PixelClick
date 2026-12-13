@@ -39,7 +39,8 @@ static class AddThemes {
     static bool IsOfficialRelease(string digest) {
         return digest=="BD90625E8AB15567EE502A53A2C7FD8F3C5F5A502F7DADB69F01B3A936ED322C" // v1.0.0
             || digest=="DDBFB88F42BB221486D724DA657C2FF389B476E21EC26974563ECDA8FE361114" // v1.0.1
-            || digest=="527638FF41D3AAB02902AA8F558088EC29BE971FEF9A4A20EC7A3BAE43F8EFA5"; // v1.1.0
+            || digest=="527638FF41D3AAB02902AA8F558088EC29BE971FEF9A4A20EC7A3BAE43F8EFA5" // v1.1.0
+            || digest=="FB44B96AD7906E98FD4F718F8CAE43BFA637996580A9061748AF53EDE3583316"; // v1.1.1
     }
     internal static void UpdateInstalledApp(string app,string installed,string mutexName) {
         if(!IsRegularFile(installed))throw ExistingVersion();
@@ -141,11 +142,12 @@ static class AddThemes {
         }
         try {
             Add();
+            new SchemeSwitch().Capture();
             var app=new Startup();
             if(atLogin)try{app.Set(true);}catch(Exception e){MessageBox.Show(L.T("Не удалось включить автозапуск. ","Could not enable startup. ")+e.Message,Title);}
             if(startNow)try{app.Launch();}catch(Exception e){MessageBox.Show(L.T("Не удалось запустить PixelClick. ","Could not start PixelClick. ")+e.Message,Title);}
             if(openPointers)PointerSettings.Open();
-            else MessageBox.Show(L.T("Схемы добавлены. Нажмите Win + R и введите main.cpl.\nНа вкладке «Указатели» выберите схему «Мини» и нажмите «Применить».","Themes installed. Press Win + R and enter main.cpl.\nOn the Pointers tab, select a Mini scheme and click Apply."),Title);
+            else MessageBox.Show(L.T("Схемы добавлены. Дважды щёлкните по варежке в трее, чтобы включить или вернуть курсоры.\nПравая кнопка → Темы. Если запуск отключён, откройте PixelClick.exe.","Double-click the tray mitten to switch pointers or restore them.\nRight-click for Themes. Launch PixelClick.exe if needed."),Title);
         } catch (Exception ex) {
             MessageBox.Show(L.T("Установка остановлена.\n","Installation stopped.\n") + ex.Message,Title,MessageBoxButtons.OK,MessageBoxIcon.Warning);
         }

@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-[assembly: System.Reflection.AssemblyVersion("1.1.1.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
 
 internal static class L {
     [DllImport("kernel32.dll")]
