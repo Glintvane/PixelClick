@@ -29,7 +29,7 @@ internal sealed class Startup {
                 }
                 if(!String.Equals((string)shortcut.TargetPath,app,StringComparison.OrdinalIgnoreCase) ||
                    !String.IsNullOrEmpty((string)shortcut.Arguments))
-                    throw new IOException(L.T("В автозагрузке уже есть другой ярлык PixelClick. Он сохранён.","A different PixelClick shortcut already exists in Startup. It was left unchanged."));
+                    throw new InvalidDataException(L.T("В автозагрузке уже есть другой ярлык PixelClick. Он сохранён.","A different PixelClick shortcut already exists in Startup. It was left unchanged."));
                 return true;
             } finally {Marshal.FinalReleaseComObject(shortcut);}
         } finally {Marshal.FinalReleaseComObject(shell);}
@@ -37,10 +37,15 @@ internal sealed class Startup {
     public bool Enabled {get{return ReadOrCreate(false);}}
     public void Set(bool enable) {
         if(enable) {
-            if(!File.Exists(app))throw new IOException(L.T("Сначала установите PixelClick через AddThemes.exe.","Install PixelClick with AddThemes.exe first."));
+            if(!File.Exists(app))throw new IOException(L.T("Сначала установите PixelClick через PixelClick-Setup.exe.","Install PixelClick with PixelClick-Setup.exe first."));
             if(!Enabled)ReadOrCreate(true);
         } else if(Enabled)File.Delete(link);
         if(Enabled!=enable)throw new IOException(L.T("Не удалось изменить ярлык автозагрузки.","Could not update the Startup shortcut."));
+    }
+    internal void RemoveOwnedLink(){
+        if(link==null || !File.Exists(link))return;
+        Payload.Check(link);
+        try{Set(false);}catch(InvalidDataException){ /* unrelated shortcut */ }
     }
     public void Launch(){
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(app){

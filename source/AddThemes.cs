@@ -6,10 +6,9 @@ using Microsoft.Win32;
 static class AddThemes {
     static readonly string Title = L.T("Курсоры «Мини»","Mini cursor themes");
     const string Schemes = @"Control Panel\Cursors\Schemes";
-    static readonly string[] Themes = {"Lights", "Retro", "Frost"};
-    static readonly string[] Names = Array.ConvertAll(Themes, theme => L.SchemeName(theme,L.Russian));
-    static readonly string[] Roles = "Arrow.ani Help.cur AppStarting.ani Wait.ani Crosshair.cur IBeam.cur NWPen.cur No.cur SizeNS.cur SizeWE.cur SizeNWSE.cur SizeNESW.cur SizeAll.cur UpArrow.cur Hand.cur Pin.cur Person.cur".Split();
-    static readonly string[] Extra = "ArrowDown.cur HandDown.cur ArrowGrab.cur HandGrab.cur ArrowUp.ani HandUp.ani".Split();
+    static readonly string[] Themes=Payload.Themes;
+    static readonly string[] Names=Array.ConvertAll(Themes,theme=>L.SchemeName(theme,L.Russian));
+    static readonly string[] Roles=Payload.Roles,Extra=Payload.Extra;
 
     static string Mapping(string dest,int i){return String.Join(",",Array.ConvertAll(Roles,f=>Path.Combine(dest,Themes[i],f)));}
     static void CheckNames(RegistryKey k,string dest) {
@@ -40,7 +39,8 @@ static class AddThemes {
         return digest=="BD90625E8AB15567EE502A53A2C7FD8F3C5F5A502F7DADB69F01B3A936ED322C" // v1.0.0
             || digest=="DDBFB88F42BB221486D724DA657C2FF389B476E21EC26974563ECDA8FE361114" // v1.0.1
             || digest=="527638FF41D3AAB02902AA8F558088EC29BE971FEF9A4A20EC7A3BAE43F8EFA5" // v1.1.0
-            || digest=="FB44B96AD7906E98FD4F718F8CAE43BFA637996580A9061748AF53EDE3583316"; // v1.1.1
+            || digest=="FB44B96AD7906E98FD4F718F8CAE43BFA637996580A9061748AF53EDE3583316" // v1.1.1
+            || digest=="293D3A860163C178D636D63A1F7A22D81DA95B618DA45958E57456F12C19030F"; // v1.2.0
     }
     internal static void UpdateInstalledApp(string app,string installed,string mutexName) {
         if(!IsRegularFile(installed))throw ExistingVersion();
@@ -59,48 +59,63 @@ static class AddThemes {
         }
     }
 
-    static void Add() {
-        string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+    internal static void Add(RegistryKey account,string local) {
         if (!Path.IsPathRooted(local) || local.Contains(",") || local.Contains("%"))
             throw new IOException(L.T("Windows не сможет прочитать путь к папке схем.","Windows cannot read the path to the cursor schemes."));
         string parent = Path.Combine(local, "PixelCursors");
         string dest = Path.Combine(parent, "Mini02");
-        string src = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Mini");
-        string app=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"PixelClick.exe");
-        if(!File.Exists(app))throw new IOException(L.T("Распакуйте архив целиком. Не найден PixelClick.exe.","Extract the entire archive. PixelClick.exe was not found."));
-        using (RegistryKey k = Registry.CurrentUser.OpenSubKey(Schemes)) CheckNames(k,dest);
-        foreach (string theme in Themes)
-            foreach (string file in Roles.Concat(Extra))
-                if (!File.Exists(Path.Combine(src,theme,file)))
-                    throw new IOException(L.T("Распакуйте архив целиком. Не найден файл ","Extract the entire archive. Missing file: ") + theme + "\\" + file);
+        using(RegistryKey k=account.OpenSubKey(Schemes))CheckNames(k,dest);
         Directory.CreateDirectory(parent);
         if ((File.GetAttributes(parent) & FileAttributes.ReparsePoint) != 0)
             throw new IOException(L.T("Папка PixelCursors перенаправлена.","The PixelCursors folder has been redirected."));
         if (Directory.Exists(dest)) {
             if ((File.GetAttributes(dest)&FileAttributes.ReparsePoint)!=0)
                 throw new IOException(L.T("Папка схем перенаправлена.","The cursor scheme folder has been redirected."));
-            foreach(string rel in Themes.SelectMany(t=>Roles.Concat(Extra).Select(f=>Path.Combine(t,f)))) {
-                string a=Path.Combine(dest,rel);
-                string b=Path.Combine(src,rel);
-                if(!IsRegularFile(a) || !SameBytes(a,b))
-                    throw ExistingVersion();
+            string installed=Path.Combine(dest,"PixelClick.exe");
+            foreach(var theme in Themes){
+                string dir=Path.Combine(dest,theme);
+                if(Directory.Exists(dir))Payload.Check(dir);
+                foreach(var file in Roles.Concat(Extra)){
+                    string path=Path.Combine(dir,file);
+                    if(Directory.Exists(path))throw ExistingVersion();
+                    if(File.Exists(path) && (!IsRegularFile(path) || Sha256(path)!=Payload.Hash(Payload.Resource(theme+"."+file))))throw ExistingVersion();
+                }
             }
-            UpdateInstalledApp(app,Path.Combine(dest,"PixelClick.exe"),L.AppMutex);
+            if(File.Exists(installed)){
+                string app=Path.Combine(parent,Guid.NewGuid().ToString("N")+".tmp");
+                Payload.Copy("Application",app);
+                try{UpdateInstalledApp(app,installed,L.AppMutex);}
+                finally{File.Delete(app);}
+            }else Payload.Copy("Application",installed);
+            foreach(var theme in Themes){
+                string dir=Path.Combine(dest,theme);
+                Directory.CreateDirectory(dir);
+                Payload.Check(dir);
+                foreach(var file in Roles.Concat(Extra)){
+                    string path=Path.Combine(dir,file);
+                    if(!File.Exists(path))Payload.Copy(theme+"."+file,path);
+                }
+            }
         } else {
-        if (File.Exists(dest))
-            throw new IOException(L.T("Папка уже существует.\n","The folder already exists.\n") + dest);
-        string stage = Path.Combine(parent, Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(stage);
-        File.Copy(app,Path.Combine(stage,"PixelClick.exe"),false);
-        foreach (string theme in Themes) {
-            Directory.CreateDirectory(Path.Combine(stage,theme));
-            foreach (string file in Roles.Concat(Extra))
-                File.Copy(Path.Combine(src,theme,file), Path.Combine(stage,theme,file), false);
+            if(File.Exists(dest))throw ExistingVersion();
+            string stage=Path.Combine(parent,Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(stage);
+            Payload.Copy("Application",Path.Combine(stage,"PixelClick.exe"));
+            foreach(string theme in Themes){
+                Directory.CreateDirectory(Path.Combine(stage,theme));
+                foreach(string file in Roles.Concat(Extra))
+                    Payload.Copy(theme+"."+file,Path.Combine(stage,theme,file));
+            }
+            // Windows can briefly hold a new executable open during scanning.
+            for(int attempt=0;;attempt++){
+                try{Directory.Move(stage,dest);break;}
+                catch(IOException){
+                    if(attempt>=8||Directory.Exists(dest)||File.Exists(dest))throw;
+                    System.Threading.Thread.Sleep(125*(attempt+1));
+                }
+            }
         }
-        // Directory.Move fails if the destination appeared during staging.
-        Directory.Move(stage,dest);
-        }
-        using (RegistryKey k = Registry.CurrentUser.CreateSubKey(Schemes)) {
+        using (RegistryKey k = account.CreateSubKey(Schemes)) {
             CheckNames(k,dest);
             for (int i=0; i<Themes.Length; i++) {
                 string dir = Path.Combine(dest,Themes[i]);
@@ -115,42 +130,24 @@ static class AddThemes {
         }
     }
 
-    [STAThread] static void Main() {
-        var launch=new CheckBox { Text=L.T("Запустить PixelClick сейчас","Start PixelClick now"),Checked=true,AutoSize=true };
-        var auto=new CheckBox { Text=L.T("Запускать при входе в Windows","Start when I sign in to Windows"),Checked=true,AutoSize=true };
-        bool updating=File.Exists(new Startup().ProgramPath);
-        var pointers=new CheckBox { Text=L.T("Открыть свойства мыши после установки","Open Mouse Properties after installation"),AutoSize=true };
-        bool startNow,atLogin,openPointers;
-        using(var form=new Form { Text="PixelClick",AutoScaleMode=AutoScaleMode.Dpi,AutoSize=true,
-              AutoSizeMode=AutoSizeMode.GrowAndShrink,FormBorderStyle=FormBorderStyle.FixedDialog,
-              StartPosition=FormStartPosition.CenterScreen,MaximizeBox=false,MinimizeBox=false,
-              Font=System.Drawing.SystemFonts.MessageBoxFont }){
-            var box=new FlowLayoutPanel {AutoSize=true,FlowDirection=FlowDirection.TopDown,WrapContents=false,Padding=new Padding(17)};
-            box.Controls.Add(new Label {AutoSize=true,Text=L.T("Установить три темы и PixelClick для вашей учётной записи?\nТекущая схема указателей сохранится.","Install three cursor themes and PixelClick for your account?\nYour current pointer scheme will stay selected."),Margin=new Padding(3,3,3,14)});
-            box.Controls.Add(launch);
-            if(updating)
-                box.Controls.Add(new Label {AutoSize=true,Text=L.T("Настройки автозапуска сохранятся.","Your startup preference will stay the same.")});
-            else box.Controls.Add(auto);
-            box.Controls.Add(pointers);
-            var actions=new FlowLayoutPanel {AutoSize=true,WrapContents=false,Margin=new Padding(0,12,0,0)};
-            var yes=new Button {Text=L.T("Установить","Install"),AutoSize=true,DialogResult=DialogResult.OK};
-            var no=new Button {Text=L.T("Отмена","Cancel"),AutoSize=true,DialogResult=DialogResult.Cancel};
-            actions.Controls.Add(yes);actions.Controls.Add(no);box.Controls.Add(actions);
-            form.Controls.Add(box);form.CancelButton=no;form.AcceptButton=yes;
-            if(form.ShowDialog()!=DialogResult.OK)return;
-            startNow=launch.Checked;atLogin=!updating && auto.Checked;openPointers=pointers.Checked;
-        }
-        try {
-            Add();
-            new SchemeSwitch().Capture();
+    [STAThread] static void Main(){
+        Application.EnableVisualStyles();
+        try{
             var app=new Startup();
-            if(atLogin)try{app.Set(true);}catch(Exception e){MessageBox.Show(L.T("Не удалось включить автозапуск. ","Could not enable startup. ")+e.Message,Title);}
-            if(startNow)try{app.Launch();}catch(Exception e){MessageBox.Show(L.T("Не удалось запустить PixelClick. ","Could not start PixelClick. ")+e.Message,Title);}
-            if(openPointers)PointerSettings.Open();
-            else MessageBox.Show(L.T("Схемы добавлены. Дважды щёлкните по варежке в трее, чтобы включить или вернуть курсоры.\nПравая кнопка → Темы. Если запуск отключён, откройте PixelClick.exe.","Double-click the tray mitten to switch pointers or restore them.\nRight-click for Themes. Launch PixelClick.exe if needed."),Title);
-        } catch (Exception ex) {
-            MessageBox.Show(L.T("Установка остановлена.\n","Installation stopped.\n") + ex.Message,Title,MessageBoxButtons.OK,MessageBoxIcon.Warning);
-        }
+            var schemes=new SchemeSwitch();
+            bool update=File.Exists(app.ProgramPath);
+            using(var form=new Picker(update,schemes.Current())){
+                if(form.ShowDialog()!=DialogResult.OK)return;
+                using(var guard=SetupGuard.Acquire()){
+                    Add(Registry.CurrentUser,Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+                    schemes.Capture();
+                    schemes.Change(form.Choice);
+                    if(form.AtLogin)try{app.Set(true);}catch(Exception ex){MessageBox.Show(ex.Message,Title);}
+                }
+                if(form.Launch)app.Launch();
+                if(!form.Launch)MessageBox.Show(L.T("Тема применена. Чтобы включить анимацию, запустите файл: ","Theme applied. To enable animations, launch: ")+app.ProgramPath,Title);
+                else MessageBox.Show(L.T("Готово! Чтобы вернуть прежние курсоры, дважды щёлкните по варежке возле часов.","Done! Double-click the tray mitten to restore your previous pointers."),Title);
+            }
+        }catch(Exception ex){MessageBox.Show(ex.Message,Title,MessageBoxButtons.OK,MessageBoxIcon.Warning);}
     }
 }
-

@@ -1,12 +1,18 @@
-PixelClick 1.2.0 | Retro, Garland, and Frost for Windows 10 and 11
+PixelClick 1.3.0 | Retro, Garland, and Frost for Windows 10 and 11
 This build has not yet been tested on Windows 11.
 
-Extract the entire archive. Before upgrading from 1.1.1 or earlier, exit
-PixelClick from the system tray. Run AddThemes.exe. On first install,
-launch now and launch at sign-in are on by default. Updates preserve
-your startup preference. Click Install. If you turned off launch after
-installation, open PixelClick.exe. Right-click the mitten in the system
-tray and choose Mini · Retro, Mini · Garland, or Mini · Frost under Themes.
+Run PixelClick-Setup.exe. This single file includes the app and all three
+themes. PixelClick-v1.3.0.zip contains the same installer, source code,
+and Mini.html for previewing the themes in your browser.
+
+Choose a theme from the previews and click Install. On a fresh install,
+Retro is selected and both launch options are checked. PixelClick starts
+after installation and when you sign in to Windows. To update, choose Exit
+from the tray menu and run the new installer, then click Update. It keeps your startup setting.
+
+Right-click the mitten in the system tray and open Themes to switch
+themes. To start the app manually, press Win + R and enter
+%LOCALAPPDATA%\PixelCursors\Mini02\PixelClick.exe.
 
 The installer, tray menus, and new scheme names use Russian when the
 Windows display language is Russian, and English otherwise. Changing
@@ -35,13 +41,22 @@ Use Save As… before changing schemes if you want to keep a custom set.
 The app reads the primary mouse button and cursor state to show click
 and drag reactions. It does not keep a log or connect to a network.
 
-To uninstall, turn off startup and exit the app. In the Pointers tab,
-apply your prior scheme and remove the PixelClick schemes you no longer
-want. You can then remove %LOCALAPPDATA%\PixelCursors\Mini02 if none of
-your remaining schemes use it. You can also remove the registry key
-HKCU\Software\PixelClick\Switch to clear saved settings.
-The installer uses your Windows account
-only. Source and build instructions are available here:
-https://github.com/Glintvane/PixelClick/blob/main/README.en.md
+Cursor feedback recovers after wake, unlock, display changes, or a
+temporary error. A manual pause stays in effect.
 
-Cursor feedback recovers after wake, unlock, display changes, or a temporary error. A manual pause stays in effect.
+Uninstall PixelClick
+
+Right-click the mitten in the system tray, choose Uninstall PixelClick…, and
+confirm twice. If Mini is active, PixelClick restores your saved pointers.
+It leaves unrelated files in place.
+
+Uninstallation stops if Mini is active without a saved set of pointers or if
+the current scheme mixes Mini with other cursors. Open Win + R → main.cpl →
+Pointers, select a standard Windows scheme, click Apply, then try again.
+
+Build from source
+
+Run source\build.cmd from a complete copy of the repository without an
+existing source\bin folder. You need the .NET Framework 4.x C# compiler.
+Run source\bin\PixelClick-Setup.exe to install for your Windows account.
+https://github.com/Glintvane/PixelClick/blob/main/README.en.md

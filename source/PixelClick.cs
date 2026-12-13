@@ -174,6 +174,20 @@ sealed class Tray : ApplicationContext {
             } catch(Exception ex){MessageBox.Show(ex.Message,"PixelClick");}
         };
         menu.Items.Add(auto);
+        menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add(L.T("Удалить PixelClick…","Uninstall PixelClick…"),null,delegate {
+            if(!Removal.Confirm())return;
+            try {
+                Pause(true);
+                using(var guard=SetupGuard.Acquire()){
+                    Removal.Run(new Startup(),schemes,Registry.CurrentUser);
+                }
+                ExitThread();
+            } catch(Exception ex){
+                Pause(false);
+                MessageBox.Show(ex.Message,"PixelClick",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            }
+        });
         menu.Items.Add(L.T("Выход","Exit"),null,delegate {ExitThread();});
         icon.ContextMenuStrip=menu;
         icon.MouseDoubleClick+=delegate(object sender,MouseEventArgs e){if(e.Button==MouseButtons.Left)Switch(null);};
