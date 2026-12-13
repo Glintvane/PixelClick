@@ -122,6 +122,23 @@ sealed class Tray : ApplicationContext {
     readonly ToolStripMenuItem toggle=new ToolStripMenuItem(L.T("Пауза","Pause"));
     readonly ContextMenuStrip menu=new ContextMenuStrip();
     bool prev,disposed;
+    int refreshPending,failures;
+    long lastTick,retryAt;
+    void DisplayChanged(object sender,EventArgs args){
+        Interlocked.Exchange(ref refreshPending,2);
+    }
+    void PowerChanged(object sender,PowerModeChangedEventArgs args){
+        if(args.Mode==PowerModes.Resume)DisplayChanged(sender,args);
+    }
+    void SessionChanged(object sender,SessionSwitchEventArgs args){
+        if(args.Reason==SessionSwitchReason.SessionUnlock || args.Reason==SessionSwitchReason.ConsoleConnect)
+            DisplayChanged(sender,args);
+    }
+    internal void ResumeFeedback(){
+        fx.Reset();
+        if(Feedback.ActiveTheme()!=null)Feedback.Refresh();
+        prev=Native.Held();
+    }
     public Tray(){
         icon.Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         icon.Text=L.T("Пиксель · Отклик на клик","PixelClick · Click feedback");
@@ -146,6 +163,10 @@ sealed class Tray : ApplicationContext {
         icon.DoubleClick+=delegate {Pause(clock.Enabled);};
         icon.Visible=true;
         prev=Native.Held();
+        SystemEvents.DisplaySettingsChanged+=DisplayChanged;
+        SystemEvents.PowerModeChanged+=PowerChanged;
+        SystemEvents.SessionSwitch+=SessionChanged;
+        DisplayChanged(this,EventArgs.Empty);
         clock.Interval=12;clock.Tick+=Tick;
         clock.Start();
     }
@@ -155,12 +176,21 @@ sealed class Tray : ApplicationContext {
         prev=Native.Held();
         toggle.Text=pause?L.T("Продолжить","Resume"):L.T("Пауза","Pause");
         icon.Text=pause?L.T("Пиксель · Пауза","PixelClick · Paused"):L.T("Пиксель · Отклик на клик","PixelClick · Click feedback");
-        if(!pause)clock.Start();
+        if(!pause){retryAt=0;failures=0;DisplayChanged(this,EventArgs.Empty);clock.Start();}
     }
     void Tick(object sender,EventArgs args){
         try{
-            bool down=Native.Held();
             long now=time.ElapsedMilliseconds;
+            if(now-lastTick>5000)DisplayChanged(this,EventArgs.Empty);
+            lastTick=now;
+            if(Thread.VolatileRead(ref refreshPending)==2)retryAt=0;
+            if(now<retryAt)return;
+            if(Interlocked.Exchange(ref refreshPending,0)!=0){
+                ResumeFeedback();
+                return;
+            }
+            bool down=Native.Held();
+            if(!down && !fx.Active)failures=0;
             if(down&&!prev){
                 Native.CI c;
                 if(Native.Visible(out c))fx.Begin(Native.CurrentRole(c.cursor),c.x,c.y,now);
@@ -172,8 +202,10 @@ sealed class Tray : ApplicationContext {
             fx.Step(down,p.x,p.y,now);
             fx.Advance(now);
         }catch{
-            Pause(true);
-            icon.ShowBalloonTip(4000,L.T("Пиксель","PixelClick"),L.T("Отклик приостановлен. Проверь доступность файлов схемы «Мини».","Feedback paused. Check that the Mini cursor files are available."),ToolTipIcon.Warning);
+            try{fx.Reset();}catch{}
+            failures=Math.Min(6,failures+1);
+            retryAt=time.ElapsedMilliseconds+(failures<6 ? 250L<<failures : 30000L);
+            Interlocked.CompareExchange(ref refreshPending,1,0);
         }
     }
     protected override void ExitThreadCore(){
@@ -185,6 +217,9 @@ sealed class Tray : ApplicationContext {
     void Cleanup(){
         if(disposed)return;
         disposed=true;
+        SystemEvents.DisplaySettingsChanged-=DisplayChanged;
+        SystemEvents.PowerModeChanged-=PowerChanged;
+        SystemEvents.SessionSwitch-=SessionChanged;
         clock.Stop();
         try{fx.Reset();}catch{ }
         finally{icon.Visible=false;icon.Dispose();clock.Dispose();menu.Dispose();}
@@ -192,11 +227,13 @@ sealed class Tray : ApplicationContext {
 }
 
 static class PixelClick {
+    [DllImport("kernel32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]
+    static extern int RegisterApplicationRestart(string commandLine,int flags);
     [STAThread] static void Main(){
         bool only;
         using(Mutex mutex=new Mutex(true,L.AppMutex,out only)){
             if(!only)return;
-            if(Feedback.ActiveTheme()!=null)Feedback.Refresh();
+            RegisterApplicationRestart(null,8); // Do not request restart after reboot. Use user startup preference.
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             using(Tray tray=new Tray()){

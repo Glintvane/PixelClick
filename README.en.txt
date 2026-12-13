@@ -1,4 +1,4 @@
-PixelClick 1.1.0 | Retro, Garland, and Frost for Windows 10 and 11
+PixelClick 1.1.1 | Retro, Garland, and Frost for Windows 10 and 11
 This build has not yet been tested on Windows 11.
 
 Extract the entire archive. If upgrading from v1.0.0 or v1.0.1, first exit
@@ -27,3 +27,5 @@ want. You can then remove %LOCALAPPDATA%\PixelCursors\Mini02 if none of
 your remaining schemes use it. The installer uses your Windows account
 only. Source and build instructions are available here:
 https://github.com/Glintvane/PixelClick/blob/main/README.en.md
+
+Cursor feedback recovers after wake, unlock, display changes, or a temporary error. A manual pause stays in effect.

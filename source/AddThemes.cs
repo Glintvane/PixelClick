@@ -38,7 +38,8 @@ static class AddThemes {
     }
     static bool IsOfficialRelease(string digest) {
         return digest=="BD90625E8AB15567EE502A53A2C7FD8F3C5F5A502F7DADB69F01B3A936ED322C" // v1.0.0
-            || digest=="DDBFB88F42BB221486D724DA657C2FF389B476E21EC26974563ECDA8FE361114"; // v1.0.1
+            || digest=="DDBFB88F42BB221486D724DA657C2FF389B476E21EC26974563ECDA8FE361114" // v1.0.1
+            || digest=="527638FF41D3AAB02902AA8F558088EC29BE971FEF9A4A20EC7A3BAE43F8EFA5"; // v1.1.0
     }
     internal static void UpdateInstalledApp(string app,string installed,string mutexName) {
         if(!IsRegularFile(installed))throw ExistingVersion();

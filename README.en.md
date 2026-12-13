@@ -1,10 +1,10 @@
 # PixelClick
 
-[Русский](README.md) · [Download](https://github.com/Glintvane/PixelClick/releases/tag/v1.1.0)
+[Русский](README.md) · [Download](https://github.com/Glintvane/PixelClick/releases/tag/v1.1.1)
 
 Three pixel-art cursor themes for Windows 10 and 11: **Retro**, **Garland**, and **Frost**. Each theme has 17 standard Windows pointers. The optional PixelClick app adds a squeeze on click, a grab on drag, and a bounce on release.
 
-Version 1.1.0 has not yet been tested on Windows 11.
+Version 1.1.1 has not yet been tested on Windows 11.
 
 ![PixelClick: Retro, Garland and Frost in action](media/promo.en.gif)
 
@@ -14,6 +14,8 @@ Version 1.1.0 has not yet been tested on Windows 11.
 ![Retro, Garland, and Frost cursor themes](preview.en.png)
 
 </details>
+
+Cursor feedback recovers after wake, unlock, display changes, or a temporary error. A manual pause stays in effect.
 
 ## Install without running an app
 
@@ -51,7 +53,7 @@ The native `.ani` animations still work. Click and drag reactions require the ap
 
 ## Install with click and drag reactions
 
-1. Download [PixelClick-v1.1.0.zip](https://github.com/Glintvane/PixelClick/releases/download/v1.1.0/PixelClick-v1.1.0.zip) and extract the entire archive. If upgrading, exit the running PixelClick app from its tray menu first. The GitHub-generated **Source code** downloads do not contain the compiled apps.
+1. Download [PixelClick-v1.1.1.zip](https://github.com/Glintvane/PixelClick/releases/download/v1.1.1/PixelClick-v1.1.1.zip) and extract the entire archive. If upgrading, exit the running PixelClick app from its tray menu first. The GitHub-generated **Source code** downloads do not contain the compiled apps.
 2. Run `AddThemes.exe`. On first install, launch now and launch at sign-in are on by default. Updates preserve your startup preference. Check **Open Mouse Properties after installation** and click **Install**.
 3. Open **Pointers**. You can return via **Pointer settings…** in the tray menu or **Win + R → main.cpl → Pointers**. Save your current scheme if needed, select **Mini · Retro**, **Mini · Garland**, or **Mini · Frost**, and click **Apply**.
 
@@ -61,12 +63,12 @@ To uninstall, turn off startup and exit the app. In **Pointers**, apply your pre
 
 ## Verify the download
 
-Download from [GitHub Releases](https://github.com/Glintvane/PixelClick/releases/tag/v1.1.0). In PowerShell, from the folder containing the download, run:
+Download from [GitHub Releases](https://github.com/Glintvane/PixelClick/releases/tag/v1.1.1). In PowerShell, from the folder containing the download, run:
 
 ```powershell
 Get-FileHash -Algorithm SHA256 .\PixelClick-Cursors-Only.zip
 # Or for the current app package:
-Get-FileHash -Algorithm SHA256 .\PixelClick-v1.1.0.zip
+Get-FileHash -Algorithm SHA256 .\PixelClick-v1.1.1.zip
 ```
 
 Compare the hash against [SHA256SUMS.txt](SHA256SUMS.txt). A match verifies that the file is identical to the published download; it does not prove that the contents are safe. If the hash does not match or Windows warns you about a file, do not bypass the warning. You can inspect the contents before installing, or use the cursor-only package.
